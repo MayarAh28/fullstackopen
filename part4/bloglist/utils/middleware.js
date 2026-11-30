@@ -1,4 +1,6 @@
 const logger = require("./logger");
+const jwt = require("jsonwebtoken");
+const User = require("../models/user");
 
 const tokenExtractor = (request, response, next) => {
   const authorization = request.get("authorization");
@@ -7,6 +9,22 @@ const tokenExtractor = (request, response, next) => {
   } else {
     request.token = null;
   }
+  next();
+};
+
+const userExtractor = async (request, response, next) => {
+  if (!request.token) {
+    return response.status(401).json({ error: "token missing" });
+  }
+  const decodeToken = jwt.verify(request.token, process.env.SECRET);
+  if (!decodeToken.id) {
+    return response.status(401).json({ error: "invalid token" });
+  }
+  const user = await User.findById(decodeToken.id);
+  if (!user) {
+    return response.status(401).json({ error: "user not found" });
+  }
+  request.user = user;
   next();
 };
 
@@ -54,4 +72,5 @@ module.exports = {
   unknownEndpoint,
   errorHandler,
   tokenExtractor,
+  userExtractor,
 };
