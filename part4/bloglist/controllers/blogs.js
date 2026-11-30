@@ -4,14 +4,6 @@ const blogsRouter = require("express").Router();
 const Blog = require("../models/blog");
 const User = require("../models/user");
 
-const getTokenFrom = (request) => {
-  const authorization = request.get("authorizaiion");
-  if (authorization && authorization.startsWith("Bearer ")) {
-    return authorization.replace("Bearer ", "");
-  }
-  return null;
-};
-
 blogsRouter.get("/", async (request, response) => {
   const blogs = await Blog.find({}).populate("user", {
     username: 1,
@@ -23,7 +15,7 @@ blogsRouter.get("/", async (request, response) => {
 
 blogsRouter.post("/", async (request, response) => {
   const { title, author, url, likes } = request.body;
-  const decodeToken = jwt.verify(getTokenFrom(request), process.env.SECRET);
+  const decodeToken = jwt.verify(request.token, process.env.SECRET);
   if (!decodeToken.id) {
     return response.status(401).json({ error: "token invalid" });
   }
@@ -42,7 +34,7 @@ blogsRouter.post("/", async (request, response) => {
   const newBlog = new Blog({
     title,
     author,
-    url, 
+    url,
     likes: likes ?? 0,
     user: user._id,
   });

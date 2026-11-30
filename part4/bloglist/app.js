@@ -17,6 +17,7 @@ mongoose
   .catch((error) => logger.error("error connection to MongoDB:", error));
 
 app.use(express.json());
+app.use(middleware.tokenExtractor);
 app.use(middleware.requestLogger);
 
 app.use("/api/blogs", blogsRouter);
