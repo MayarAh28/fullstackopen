@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import Blog from "./components/Blog";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
+import Notification from "./components/Notification";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -9,6 +10,7 @@ const App = () => {
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
+  const [message, setMessage] = useState(null);
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [url, setUrl] = useState("");
@@ -18,7 +20,7 @@ const App = () => {
     if (loggedInUser) {
       const user = JSON.parse(loggedInUser);
       setUser(user);
-      blogService.setToken(user.token)
+      blogService.setToken(user.token);
     }
   }, []);
 
@@ -36,7 +38,7 @@ const App = () => {
       setUsername("");
       setPassword("");
     } catch (error) {
-      setError(error);
+      setError("wrong user name or password");
       setTimeout(() => {
         setError(null);
       }, 5000);
@@ -58,10 +60,14 @@ const App = () => {
     try {
       const blog = await blogService.create(newBlog);
       setBlogs((blogs) => [...blogs, blog]);
+      setMessage(`a new blog ${title} by ${author} added`);
+      setTimeout(() => {
+        setMessage(null);
+      }, 5000);
     } catch (error) {
       setError(error.message);
       setTimeout(() => {
-        setError("");
+        setError(null);
       }, 5000);
     }
   };
@@ -70,6 +76,10 @@ const App = () => {
     return (
       <div>
         <h2>log in to application</h2>
+        <Notification
+          message={error ? error : message}
+          type={`${error ? "error" : "success"}`}
+        />
         <form onSubmit={handleLogin}>
           <div>
             <label>
@@ -102,6 +112,11 @@ const App = () => {
       {user ? (
         <div>
           <h2>blogs</h2>
+          <Notification
+            message={error ? error : message}
+            type={`${error ? "error" : "success"}`}
+          />
+
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
           <div>

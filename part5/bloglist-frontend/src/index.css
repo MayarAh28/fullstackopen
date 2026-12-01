@@ -1,0 +1,13 @@
+.notification {
+  background-color: gray;
+  border: 3px solid;
+  padding: 5px;
+}
+.error {
+  color: red;
+  border-color: red;
+}
+.success {
+  color: green;
+  border-color: green;
+}
