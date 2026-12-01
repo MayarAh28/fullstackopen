@@ -9,12 +9,16 @@ const App = () => {
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
+  const [title, setTitle] = useState("");
+  const [author, setAuthor] = useState("");
+  const [url, setUrl] = useState("");
 
   useEffect(() => {
     const loggedInUser = window.localStorage.getItem("user");
     if (loggedInUser) {
       const user = JSON.parse(loggedInUser);
       setUser(user);
+      blogService.setToken(user.token)
     }
   }, []);
 
@@ -27,6 +31,7 @@ const App = () => {
     try {
       const user = await loginService.login({ username, password });
       window.localStorage.setItem("user", JSON.stringify(user));
+      blogService.setToken(user.token);
       setUser(user);
       setUsername("");
       setPassword("");
@@ -41,6 +46,24 @@ const App = () => {
   const handleLogout = () => {
     window.localStorage.removeItem("user");
     setUser(null);
+  };
+
+  const handleAddBlog = async (e) => {
+    e.preventDefault();
+    const newBlog = {
+      title,
+      author,
+      url,
+    };
+    try {
+      const blog = await blogService.create(newBlog);
+      setBlogs((blogs) => [...blogs, blog]);
+    } catch (error) {
+      setError(error.message);
+      setTimeout(() => {
+        setError("");
+      }, 5000);
+    }
   };
 
   const loginForm = () => {
@@ -81,6 +104,39 @@ const App = () => {
           <h2>blogs</h2>
           <p>{user.name} logged in</p>
           <button onClick={handleLogout}>logout</button>
+          <div>
+            <h2>create new</h2>
+            <form onSubmit={handleAddBlog}>
+              <div>
+                <label>
+                  title:
+                  <input
+                    value={title}
+                    onChange={({ target }) => setTitle(target.value)}
+                  />
+                </label>
+              </div>
+              <div>
+                <label>
+                  author:
+                  <input
+                    value={author}
+                    onChange={({ target }) => setAuthor(target.value)}
+                  />
+                </label>
+              </div>
+              <div>
+                <label>
+                  url:
+                  <input
+                    value={url}
+                    onChange={({ target }) => setUrl(target.value)}
+                  />
+                </label>
+              </div>
+              <button type="submit">create</button>
+            </form>
+          </div>
           {blogs.map((blog) => (
             <Blog key={blog.id} blog={blog} />
           ))}
