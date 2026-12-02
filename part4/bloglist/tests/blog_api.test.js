@@ -38,8 +38,17 @@ test("a valid blog can be added", async () => {
     likes: 28,
   };
 
+  const user = {
+    username: "root",
+    password: "sekret",
+  };
+
+  const loggedInUser = await api.post("/api/login").send(user).expect(200);
+  const token = loggedInUser.body.token;
+
   await api
     .post("/api/blogs")
+    .set("Authorization", `Bearer ${token}`)
     .send(newBlog)
     .expect(201)
     .expect("Content-Type", /application\/json/);
@@ -48,6 +57,25 @@ test("a valid blog can be added", async () => {
   assert.strictEqual(blogs.length, helper.initialBlogs.length + 1);
   const titles = blogs.map((blog) => blog.title);
   assert(titles.includes("Test api endpoints"));
+});
+
+test("add blog fails without a token", async () => {
+  const newBlog = {
+    title: "Test api endpoints",
+    author: "Test Test",
+    url: "https://dev.com/",
+    likes: 28,
+  };
+
+
+  await api
+    .post("/api/blogs")
+    .send(newBlog)
+    .expect(401)
+    .expect("Content-Type", /application\/json/);
+
+  const blogs = await helper.blogsInDb();
+  assert.strictEqual(blogs.length, helper.initialBlogs.length);
 });
 
 test("if the likes property is missing it will default to zero", async () => {
