@@ -8,8 +8,10 @@ const blogStyle = {
   marginBottom: 5,
 };
 
-const Blog = ({ blog, onIncreaseLikes }) => {
+const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
   const [visibleDetails, setVisibleDetails] = useState(false);
+
+  
 
   const handleLikeClick = () => {
     const updatedBlog = {
@@ -18,6 +20,10 @@ const Blog = ({ blog, onIncreaseLikes }) => {
     };
     onIncreaseLikes(updatedBlog);
   };
+
+  const handleDelete = () => {
+    onDelete(blog)
+  }
 
   return (
     <div style={blogStyle}>
@@ -34,6 +40,7 @@ const Blog = ({ blog, onIncreaseLikes }) => {
             <span>likes {blog.likes} </span>
             <button onClick={handleLikeClick}>like</button>
             <p>{blog?.user?.name}</p>
+            {user.username === blog?.user?.username && <button onClick={handleDelete}>remove</button>}
           </div>
         )}
       </div>

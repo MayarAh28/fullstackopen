@@ -35,6 +35,7 @@ const App = () => {
       window.localStorage.setItem("user", JSON.stringify(user));
       blogService.setToken(user.token);
       setUser(user);
+
       setUsername("");
       setPassword("");
     } catch (error) {
@@ -67,6 +68,7 @@ const App = () => {
       }, 5000);
     }
   };
+
   const handleIncreaseLikes = async (updatedBlog) => {
     try {
       const returnedBlog = await blogService.increaseLikes(updatedBlog);
@@ -75,6 +77,24 @@ const App = () => {
       );
     } catch (error) {
       setError(error.message);
+      setTimeout(() => {
+        setError("");
+      }, 5000);
+    }
+  };
+
+  const handleDelete = async (blog) => {
+    if (!window.confirm(`Remove blog "${blog.title}" by ${blog.author}?`)) {
+      return;
+    }
+    try {
+      await blogService.deleteBlog(blog.id);
+      setBlogs((blogs) => blogs.filter((b) => b.id !== blog.id));
+    } catch (error) {
+      setError(error.message);
+      setTimeout(() => {
+        setError("");
+      }, 5000);
     }
   };
 
@@ -135,6 +155,8 @@ const App = () => {
               key={blog.id}
               blog={blog}
               onIncreaseLikes={handleIncreaseLikes}
+              onDelete={handleDelete}
+              user={user}
             />
           ))}
         </div>
