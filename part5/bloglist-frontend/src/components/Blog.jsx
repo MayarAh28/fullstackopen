@@ -1,7 +1,33 @@
-const Blog = ({ blog }) => (
-  <div>
-    {blog.title} {blog.author}
-  </div>  
-)
+import { useState } from "react";
 
-export default Blog
+const blogStyle = {
+  paddingTop: 10,
+  paddingLeft: 2,
+  border: "solid",
+  borderWidth: 1,
+  marginBottom: 5,
+};
+
+const Blog = ({ blog }) => {
+  const [visibleDetails, setVisibleDetails] = useState(false);
+  return (
+    <div style={blogStyle}>
+      <div>
+        <span>{blog.title} </span>
+        <button onClick={() => setVisibleDetails(!visibleDetails)}>
+          {visibleDetails ? "hide" : "show"}
+        </button>
+        {visibleDetails && (
+          <div>
+            <p>{blog.url}</p>
+            <span>likes {blog.likes} </span>
+            <button>like</button>
+            <p>{blog.author}</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default Blog;
