@@ -38,7 +38,7 @@ const App = () => {
 
       setUsername("");
       setPassword("");
-    } catch (error) {
+    } catch () {
       setError("wrong user name or password");
       setTimeout(() => {
         setError(null);
