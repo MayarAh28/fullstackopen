@@ -21,14 +21,7 @@ const create = async (newBlog) => {
 };
 
 const increaseLikes = async (updatedBlog) => {
-  const config = {
-    headers: { Authorization: token },
-  };
-  const response = await axios.put(
-    `${baseUrl}/${updatedBlog.id}`,
-    updatedBlog,
-    config
-  );
+  const response = await axios.put(`${baseUrl}/${updatedBlog.id}`, updatedBlog);
   return response.data;
 };
 
