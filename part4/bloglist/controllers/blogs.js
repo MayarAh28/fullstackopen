@@ -58,6 +58,7 @@ blogsRouter.put("/:id", async (request, response) => {
   if (!blog) return response.status(404).end();
   if (likes !== undefined) blog.likes = likes;
   const updatedBlog = await blog.save();
+  await updatedBlog.populate("user", { username: 1, name: 1 });
   return response.json(updatedBlog);
 });
 
