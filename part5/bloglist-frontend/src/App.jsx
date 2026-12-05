@@ -67,6 +67,16 @@ const App = () => {
       }, 5000);
     }
   };
+  const handleIncreaseLikes = async (updatedBlog) => {
+    try {
+      const returnedBlog = await blogService.increaseLikes(updatedBlog);
+      setBlogs((blogs) =>
+        blogs.map((blog) => (blog.id === returnedBlog.id ? returnedBlog : blog))
+      );
+    } catch (error) {
+      setError(error.message);
+    }
+  };
 
   const loginForm = () => {
     return (
@@ -119,7 +129,7 @@ const App = () => {
             <CreateBlogForm onCreateBlog={handleAddBlog} />
           </Togglable>
           {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} />
+            <Blog key={blog.id} blog={blog} onIncreaseLikes={handleIncreaseLikes}/>
           ))}
         </div>
       ) : (
