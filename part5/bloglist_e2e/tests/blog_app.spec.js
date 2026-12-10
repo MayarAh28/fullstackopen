@@ -36,4 +36,22 @@ describe("Blog app", () => {
       await expect(page.getByText("wrong user name or password")).toBeVisible();
     });
   });
+
+  describe("When logged in", () => {
+    beforeEach(async ({ page }) => {
+      await page.getByLabel("username").fill("mayar");
+      await page.getByLabel("password").fill("test@1234");
+      await page.getByRole("button", { name: "login" }).click();
+      await expect(page.getByText("mayar alahmad logged in")).toBeVisible();
+    });
+
+    test("a new blog can be created", async ({ page }) => {
+      await page.getByRole("button", {name: "create new blog"}).click();
+      await page.getByPlaceholder("title").fill("test title")
+      await page.getByPlaceholder("author").fill("mayar alahmad")
+      await page.getByPlaceholder("url").fill("https://www.google.com")
+      await page.getByRole("button", {name: "create"}).click();
+      await expect(page.getByText("a new blog test title by mayar alahmad added")).toBeVisible()
+    });
+  });
 });
