@@ -26,7 +26,7 @@ const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
   }
 
   return (
-    <div style={blogStyle}>
+    <div style={blogStyle} className="blog">
       <div>
         <span>
           {blog.title} {blog.author}             

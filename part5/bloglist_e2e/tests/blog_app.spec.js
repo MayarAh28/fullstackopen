@@ -1,10 +1,11 @@
 const { test, expect, beforeEach, describe } = require("@playwright/test");
+const { loginWith, createBlog } = require("./helper");
 
 describe("Blog app", () => {
   beforeEach(async ({ page, request }) => {
-    const resetRes = await request.post("/api/testing/reset");
+    await request.post("/api/testing/reset");
 
-    const userRes = await request.post("/api/users", {
+    await request.post("/api/users", {
       data: {
         name: "mayar alahmad",
         username: "mayar",
@@ -23,35 +24,59 @@ describe("Blog app", () => {
 
   describe("Login", () => {
     test("succeeds with correct credentials", async ({ page }) => {
-      await page.getByLabel("username").fill("mayar");
-      await page.getByLabel("password").fill("test@1234");
-      await page.getByRole("button", { name: "login" }).click();
+      await loginWith(page, "mayar", "test@1234");
       await expect(page.getByText("mayar alahmad logged in")).toBeVisible();
     });
 
     test("fails with wrong credentials", async ({ page }) => {
-      await page.getByLabel("username").fill("mayas");
-      await page.getByLabel("password").fill("test@1234");
-      await page.getByRole("button", { name: "login" }).click();
+      await loginWith(page, "mayas", "test@4321");
       await expect(page.getByText("wrong user name or password")).toBeVisible();
     });
   });
 
   describe("When logged in", () => {
     beforeEach(async ({ page }) => {
-      await page.getByLabel("username").fill("mayar");
-      await page.getByLabel("password").fill("test@1234");
-      await page.getByRole("button", { name: "login" }).click();
-      await expect(page.getByText("mayar alahmad logged in")).toBeVisible();
+      await loginWith(page, "mayar", "test@1234");
     });
 
     test("a new blog can be created", async ({ page }) => {
-      await page.getByRole("button", {name: "create new blog"}).click();
-      await page.getByPlaceholder("title").fill("test title")
-      await page.getByPlaceholder("author").fill("mayar alahmad")
-      await page.getByPlaceholder("url").fill("https://www.google.com")
-      await page.getByRole("button", {name: "create"}).click();
-      await expect(page.getByText("a new blog test title by mayar alahmad added")).toBeVisible()
+      await createBlog(
+        page,
+        "first blog",
+        "mayar alahmad",
+        "https://www.google.com"
+      );
+
+      await expect(
+        page.getByText("a new blog first blog by mayar alahmad added")
+      ).toBeVisible();
+      await expect(
+        page.locator(".blog").getByText("first blog mayar alahmad")
+      ).toBeVisible();
+    });
+
+    describe("and several blogs existed", () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(
+          page,
+          "first blog",
+          "mayar alahmad",
+          "https://www.google.com"
+        );
+        await createBlog(
+          page,
+          "second blog",
+          "mayar alahmad",
+          "https://www.google.com"
+        );
+      });
+
+      test("the blog can be liked", async ({ page }) => {
+        const firstBlog = page.locator(".blog").first();
+        await firstBlog.getByRole("button", { name: "show" }).click();
+        await firstBlog.getByRole("button", { name: "like" }).click();
+        await expect(firstBlog.getByText("likes 1")).toBeVisible();
+      });
     });
   });
 });
