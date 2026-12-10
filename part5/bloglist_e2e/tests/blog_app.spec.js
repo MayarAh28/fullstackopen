@@ -77,6 +77,18 @@ describe("Blog app", () => {
         await firstBlog.getByRole("button", { name: "like" }).click();
         await expect(firstBlog.getByText("likes 1")).toBeVisible();
       });
+
+      test("the user who added the blog can delete the blog", async ({
+        page,
+      }) => {
+      page.on("dialog", (dialog) => dialog.accept());
+        const firstBlog = page.locator(".blog").first();
+        await firstBlog.getByRole("button", { name: "show" }).click();
+        await firstBlog.getByRole("button", { name: "remove" }).click();
+        await expect(
+          page.getByText("first blog mayar alahmad")
+        ).not.toBeVisible();
+      });
     });
   });
 });
