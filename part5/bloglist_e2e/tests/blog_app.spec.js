@@ -1,13 +1,39 @@
 const { test, expect, beforeEach, describe } = require("@playwright/test");
 
 describe("Blog app", () => {
-  beforeEach(async ({ page }) => {
-    await page.goto("http://localhost:5173");
+  beforeEach(async ({ page, request }) => {
+    const resetRes = await request.post("/api/testing/reset");
+
+    const userRes = await request.post("/api/users", {
+      data: {
+        name: "mayar alahmad",
+        username: "mayar",
+        password: "test@1234",
+      },
+    });
+
+    await page.goto("/");
   });
 
   test("Login form is shown", async ({ page }) => {
     await expect(page.getByLabel("username")).toBeVisible();
     await expect(page.getByLabel("password")).toBeVisible();
     await expect(page.getByRole("button", { name: "login" })).toBeVisible();
+  });
+
+  describe("Login", () => {
+    test("succeeds with correct credentials", async ({ page }) => {
+      await page.getByLabel("username").fill("mayar");
+      await page.getByLabel("password").fill("test@1234");
+      await page.getByRole("button", { name: "login" }).click();
+      await expect(page.getByText("mayar alahmad logged in")).toBeVisible();
+    });
+
+    test("fails with wrong credentials", async ({ page }) => {
+      await page.getByLabel("username").fill("mayas");
+      await page.getByLabel("password").fill("test@1234");
+      await page.getByRole("button", { name: "login" }).click();
+      await expect(page.getByText("wrong user name or password")).toBeVisible();
+    });
   });
 });
