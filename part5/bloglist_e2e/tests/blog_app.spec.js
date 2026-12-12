@@ -12,6 +12,13 @@ describe("Blog app", () => {
         password: "test@1234",
       },
     });
+    await request.post("/api/users", {
+      data: {
+        name: "test eltestawy",
+        username: "test",
+        password: "test@1234",
+      },
+    });
 
     await page.goto("/");
   });
@@ -81,13 +88,30 @@ describe("Blog app", () => {
       test("the user who added the blog can delete the blog", async ({
         page,
       }) => {
-      page.on("dialog", (dialog) => dialog.accept());
+        page.on("dialog", (dialog) => dialog.accept());
         const firstBlog = page.locator(".blog").first();
         await firstBlog.getByRole("button", { name: "show" }).click();
         await firstBlog.getByRole("button", { name: "remove" }).click();
         await expect(
           page.getByText("first blog mayar alahmad")
         ).not.toBeVisible();
+      });
+
+      test("the user who added the blog sees the blog's delete button", async ({
+        page,
+      }) => {
+        const firstBlog = page.locator('.blog', {hasText: "first blog"}).first()
+        await firstBlog.getByRole("button", { name: "show" }).click();
+        await expect(
+          firstBlog.getByRole("button", { name: "remove" })
+        ).toBeVisible();
+        await page.getByRole("button", {name: "logout"}).click()
+        await loginWith(page, "test", "test@1234")
+        await firstBlog.getByRole("button", { name: "show" }).click();
+        await expect(
+          firstBlog.getByRole("button", { name: "remove" })
+        ).not.toBeVisible();
+        
       });
     });
   });
