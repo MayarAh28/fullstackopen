@@ -1,3 +1,5 @@
+import { Button, Card, Link } from "@mui/material";
+
 const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
   if (!blog) return null;
   const handleLikeClick = () => {
@@ -12,23 +14,32 @@ const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
     onDelete(blog);
   };
 
+  const cardStyle = {
+    padding: "10px",
+    marginTop: "10px",
+  };
   return (
-    <div className="blog">
+    <Card className="blog" style={cardStyle}>
       <div>
-        <h3>
-          {blog.author} : {blog.title}
-        </h3>
+        <h2>{blog.title}</h2>
+        <p style={{ color: "gray" }}>{blog.author}</p>
         <div>
-          <p>{blog.url}</p>
-          <span>likes {blog.likes} </span>
-          {user && <button onClick={handleLikeClick}>like</button>}
-          <p>Added by {blog?.user?.name}</p>
+          <Link href={blog.url} style={{ display: "block" }}>
+            {blog.url}
+          </Link>
+          <p style={{ color: "gray" }}>Added by {blog?.user?.name}</p>
+          <span> {blog.likes} likes </span>
+          {user && (
+            <Button variant="outlined" onClick={handleLikeClick}>
+              like
+            </Button>
+          )}
           {user && user?.username === blog?.user?.username && (
-            <button onClick={handleDelete}>remove</button>
+            <Button variant="outlined" color="error" onClick={handleDelete}>remove</Button>
           )}
         </div>
       </div>
-    </div>
+    </Card>
   );
 };
 
