@@ -7,7 +7,7 @@ import CreateBlogForm from "./components/CreateBlogForm";
 import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import Login from "./components/LoginForm";
 import BlogsList from "./components/BlogsList";
-import { Container } from "@mui/material";
+import { AppBar, Button, Container, Toolbar } from "@mui/material";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -48,7 +48,7 @@ const App = () => {
       setTimeout(() => {
         setMessage(null);
       }, 5000);
-      navigate("/")
+      navigate("/");
     } catch (error) {
       setError(error.message);
       setTimeout(() => {
@@ -78,7 +78,7 @@ const App = () => {
     try {
       await blogService.deleteBlog(blog.id);
       setBlogs((blogs) => blogs.filter((b) => b.id !== blog.id));
-      navigate("/")
+      navigate("/");
     } catch (error) {
       setError(error.message);
       setTimeout(() => {
@@ -87,70 +87,93 @@ const App = () => {
     }
   };
 
-  const padding = {
-    padding: "5px",
-  };
+  const style = { "&:hover": { bgcolor: "rgba(255,255,255,0.3)" } };
+  const box = {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center"
+  }
   return (
     <Container>
       <div>
-        <Link to={"/"} style={padding}>
-          blogs
-        </Link>
-        {user ? (
-          <>
-            <Link to={"/create"} style={padding}>
-              new blog
-            </Link>
-            <button onClick={handleLogout}>logout</button>
-          </>
-        ) : (
-          <Link to={"/login"} style={padding}>
-            login
-          </Link>
-        )}
-      </div>
+        <AppBar position="static">
+          <Toolbar style={box}>
+            <p>Blog App</p>
+            <div>
+              <Button color="inherit" component={Link} to="/" sx={style}>
+                blogs
+              </Button>
 
-      <Routes>
-        <Route
-          path="/"
-          element={
-            <BlogsList
-              blogs={blogs}
-              error={error}
-              message={message}
-              onIncreaseLikes={handleIncreaseLikes}
-              onDelete={handleDelete}
-              user={user}
-            />
-          }
+              {user ? (
+                <>
+                  <Button
+                    color="inherit"
+                    component={Link}
+                    to="/create"
+                    sx={style}
+                  >
+                    new blog
+                  </Button>
+                  <Button color="inherit" onClick={handleLogout} sx={style}>
+                    logout
+                  </Button>
+                </>
+              ) : (
+                <Button color="inherit" component={Link} to="/login" sx={style}>
+                  login
+                </Button>
+              )}
+            </div>
+          </Toolbar>
+        </AppBar>
+
+        <Notification
+          notification={error ? error : message}
+          type={`${error ? "error" : "success"}`}
         />
-        <Route
-          path="/login"
-          element={
-            <Login
-              error={error}
-              message={message}
-              setUser={setUser}
-              setError={setError}
-            />
-          }
-        />
-        <Route
-          path="/blogs/:id"
-          element={
-            <Blog
-              blog={blog}
-              onIncreaseLikes={handleIncreaseLikes}
-              onDelete={handleDelete}
-              user={user}
-            />
-          }
-        />
-        <Route
-          path="/create"
-          element={<CreateBlogForm onCreateBlog={handleAddBlog} />}
-        />
-      </Routes>
+
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <BlogsList
+                blogs={blogs}
+                error={error}
+                message={message}
+                onIncreaseLikes={handleIncreaseLikes}
+                onDelete={handleDelete}
+                user={user}
+              />
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <Login
+                error={error}
+                message={message}
+                setUser={setUser}
+                setError={setError}
+              />
+            }
+          />
+          <Route
+            path="/blogs/:id"
+            element={
+              <Blog
+                blog={blog}
+                onIncreaseLikes={handleIncreaseLikes}
+                onDelete={handleDelete}
+                user={user}
+              />
+            }
+          />
+          <Route
+            path="/create"
+            element={<CreateBlogForm onCreateBlog={handleAddBlog} />}
+          />
+        </Routes>
+      </div>
     </Container>
   );
 };

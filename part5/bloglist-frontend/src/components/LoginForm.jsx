@@ -33,10 +33,7 @@ const LoginForm = ({ error, message, setUser, setError }) => {
   return (
     <div>
       <h2>log in to application</h2>
-      <Notification
-        message={error ? error : message}
-        type={`${error ? "error" : "success"}`}
-      />
+    
       <form onSubmit={handleLogin}>
         {/* <div>
           <label>

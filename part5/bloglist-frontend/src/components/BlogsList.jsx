@@ -12,10 +12,7 @@ const BlogsList = ({
   return (
     <div>
       <h2>blogs</h2>
-      <Notification
-        message={error ? error : message}
-        type={`${error ? "error" : "success"}`}
-      />
+   
 
       {/* <Togglable buttonLabel="create new blog" ref={formRef}>
             <CreateBlogForm onCreateBlog={handleAddBlog} />
