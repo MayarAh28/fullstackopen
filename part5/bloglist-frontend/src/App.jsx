@@ -1,19 +1,24 @@
 import { useState, useEffect, useRef } from "react";
 import Blog from "./components/Blog";
 import blogService from "./services/blogs";
-import loginService from "./services/login";
 import Notification from "./components/Notification";
 import Togglable from "./components/Togglable";
 import CreateBlogForm from "./components/CreateBlogForm";
+import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
+import Login from "./components/LoginForm";
+import BlogsList from "./components/BlogsList";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+
   const [user, setUser] = useState(null);
   const [error, setError] = useState(null);
   const [message, setMessage] = useState(null);
+  const navigate = useNavigate();
   const formRef = useRef();
+
+  const match = useMatch("/blogs/:id");
+  const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
 
   useEffect(() => {
     const loggedInUser = window.localStorage.getItem("user");
@@ -28,28 +33,11 @@ const App = () => {
     blogService.getAll().then((blogs) => setBlogs(blogs));
   }, []);
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const user = await loginService.login({ username, password });
-      window.localStorage.setItem("user", JSON.stringify(user));
-      blogService.setToken(user.token);
-      setUser(user);
-
-      setUsername("");
-      setPassword("");
-    } catch {
-      setError("wrong user name or password");
-      setTimeout(() => {
-        setError(null);
-      }, 5000);
-    }
-  };
-
   const handleLogout = () => {
     window.localStorage.removeItem("user");
     blogService.setToken(null);
     setUser(null);
+    navigate("/");
   };
 
   const handleAddBlog = async (newBlog) => {
@@ -98,71 +86,61 @@ const App = () => {
     }
   };
 
-  const loginForm = () => {
-    return (
-      <div>
-        <h2>log in to application</h2>
-        <Notification
-          message={error ? error : message}
-          type={`${error ? "error" : "success"}`}
-        />
-        <form onSubmit={handleLogin}>
-          <div>
-            <label>
-              username
-              <input
-                type="text"
-                value={username}
-                onChange={({ target }) => setUsername(target.value)}
-              />
-            </label>
-          </div>
-          <div>
-            <label>
-              password
-              <input
-                type="password"
-                value={password}
-                onChange={({ target }) => setPassword(target.value)}
-              />
-            </label>
-          </div>
-          <button type="submit">login</button>
-        </form>
-      </div>
-    );
+  const padding = {
+    padding: "5px",
   };
-
-  let sortedBlogs = blogs.sort((a, b) => b.likes - a.likes);
-
   return (
     <>
-      {user ? (
-        <div>
-          <h2>blogs</h2>
-          <Notification
-            message={error ? error : message}
-            type={`${error ? "error" : "success"}`}
-          />
-
-          <p>{user.name} logged in</p>
+      <div>
+        <Link to={"/"} style={padding}>
+          blogs
+        </Link>
+        {user ? (
           <button onClick={handleLogout}>logout</button>
-          <Togglable buttonLabel="create new blog" ref={formRef}>
-            <CreateBlogForm onCreateBlog={handleAddBlog} />
-          </Togglable>
-          {sortedBlogs.map((blog) => (
+        ) : (
+          <Link to={"/login"} style={padding}>
+            login
+          </Link>
+        )}
+      </div>
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <BlogsList
+              blogs={blogs}
+              error={error}
+              message={message}
+              onIncreaseLikes={handleIncreaseLikes}
+              onDelete={handleDelete}
+              user={user}
+            />
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <Login
+              error={error}
+              message={message}
+              setUser={setUser}
+              setError={setError}
+            />
+          }
+        />
+        <Route
+          path="/blogs/:id"
+          element={
             <Blog
-              key={blog.id}
               blog={blog}
               onIncreaseLikes={handleIncreaseLikes}
               onDelete={handleDelete}
               user={user}
             />
-          ))}
-        </div>
-      ) : (
-        loginForm()
-      )}
+          }
+        />
+      </Routes>
     </>
   );
 };

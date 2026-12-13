@@ -1,18 +1,5 @@
-import { useState } from "react";
-
-const blogStyle = {
-  paddingTop: 10,
-  paddingLeft: 2,
-  border: "solid",
-  borderWidth: 1,
-  marginBottom: 5,
-};
-
 const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
-  const [visibleDetails, setVisibleDetails] = useState(false);
-
-  
-
+  if (!blog) return null;
   const handleLikeClick = () => {
     const updatedBlog = {
       ...blog,
@@ -22,27 +9,24 @@ const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
   };
 
   const handleDelete = () => {
-    onDelete(blog)
-  }
+    onDelete(blog);
+  };
 
   return (
-    <div style={blogStyle} className="blog">
+    <div className="blog">
       <div>
-        <span>
-          {blog.title} {blog.author}             
-        </span>
-        <button onClick={() => setVisibleDetails(!visibleDetails)}>
-          {visibleDetails ? "hide" : "show"}
-        </button>
-        {visibleDetails && (
-          <div>
-            <p>{blog.url}</p>
-            <span>likes {blog.likes} </span>
-            <button onClick={handleLikeClick}>like</button>
-            <p>{blog?.user?.name}</p>
-            {user?.username === blog?.user?.username && <button onClick={handleDelete}>remove</button>}
-          </div>
-        )}
+        <h3>
+          {blog.author} : {blog.title}
+        </h3>
+        <div>
+          <p>{blog.url}</p>
+          <span>likes {blog.likes} </span>
+          {user && <button onClick={handleLikeClick}>like</button>}
+          <p>Added by {blog?.user?.name}</p>
+          {user?.username === blog?.user?.username && (
+            <button onClick={handleDelete}>remove</button>
+          )}
+        </div>
       </div>
     </div>
   );
