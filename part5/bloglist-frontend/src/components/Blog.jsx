@@ -23,7 +23,7 @@ const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
           <span>likes {blog.likes} </span>
           {user && <button onClick={handleLikeClick}>like</button>}
           <p>Added by {blog?.user?.name}</p>
-          {user?.username === blog?.user?.username && (
+          {user && user?.username === blog?.user?.username && (
             <button onClick={handleDelete}>remove</button>
           )}
         </div>
