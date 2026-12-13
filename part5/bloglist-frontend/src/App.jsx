@@ -7,6 +7,7 @@ import CreateBlogForm from "./components/CreateBlogForm";
 import { Link, Route, Routes, useMatch, useNavigate } from "react-router-dom";
 import Login from "./components/LoginForm";
 import BlogsList from "./components/BlogsList";
+import { Container } from "@mui/material";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -90,7 +91,7 @@ const App = () => {
     padding: "5px",
   };
   return (
-    <>
+    <Container>
       <div>
         <Link to={"/"} style={padding}>
           blogs
@@ -150,7 +151,7 @@ const App = () => {
           element={<CreateBlogForm onCreateBlog={handleAddBlog} />}
         />
       </Routes>
-    </>
+    </Container>
   );
 };
 

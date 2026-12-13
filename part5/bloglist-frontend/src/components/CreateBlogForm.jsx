@@ -1,3 +1,4 @@
+import { Button, TextField } from "@mui/material";
 import { useState } from "react";
 
 const CreateBlogForm = ({ onCreateBlog }) => {
@@ -24,36 +25,40 @@ const CreateBlogForm = ({ onCreateBlog }) => {
       <h2>create new</h2>
       <form onSubmit={addBlog}>
         <div>
-          <label>
-            title:
-            <input
+          <div>
+            <TextField
+              label="title"
               value={title}
-              placeholder="title"
+              variant="outlined"
+              size="small"
+              sx={{ mb: 1 }}
               onChange={({ target }) => setTitle(target.value)}
             />
-          </label>
+          </div>
         </div>
         <div>
-          <label>
-            author:
-            <input
+          <TextField
+              label="author"
               value={author}
-              placeholder="author"
+              variant="outlined"
+              size="small"
+              sx={{ mb: 1 }}
               onChange={({ target }) => setAuthor(target.value)}
             />
-          </label>
         </div>
         <div>
-          <label>
-            url:
-            <input
+          <TextField
+              label="url"
               value={url}
-              placeholder="url"
+              variant="outlined"
+              size="small"
+              sx={{ mb: 1 }}
               onChange={({ target }) => setUrl(target.value)}
             />
-          </label>
         </div>
-        <button type="submit">create</button>
+        <Button type="submit" variant="contained">
+          create
+        </Button>
       </form>
     </div>
   );

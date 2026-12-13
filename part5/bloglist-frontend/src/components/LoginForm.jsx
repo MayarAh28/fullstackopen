@@ -3,6 +3,7 @@ import loginService from "../services/login";
 import blogService from "../services/blogs";
 import Notification from "./Notification";
 import { useNavigate } from "react-router-dom";
+import { Button, TextField } from "@mui/material";
 
 const LoginForm = ({ error, message, setUser, setError }) => {
   const [username, setUsername] = useState("");
@@ -37,7 +38,7 @@ const LoginForm = ({ error, message, setUser, setError }) => {
         type={`${error ? "error" : "success"}`}
       />
       <form onSubmit={handleLogin}>
-        <div>
+        {/* <div>
           <label>
             username
             <input
@@ -46,8 +47,27 @@ const LoginForm = ({ error, message, setUser, setError }) => {
               onChange={({ target }) => setUsername(target.value)}
             />
           </label>
+        </div> */}
+        <div>
+          <TextField
+            label="username"
+            value={username}
+            variant="standard"
+            sx={{ mb: 1 }}
+            onChange={({ target }) => setUsername(target.value)}
+          />
         </div>
         <div>
+          <TextField
+            label="password"
+            type="password"
+            variant="standard"
+            sx={{ mb: 1 }}
+            value={password}
+            onChange={({ target }) => setPassword(target.value)}
+          />
+        </div>
+        {/* <div>
           <label>
             password
             <input
@@ -57,7 +77,11 @@ const LoginForm = ({ error, message, setUser, setError }) => {
             />
           </label>
         </div>
-        <button type="submit">login</button>
+        <button type="submit">login</button> */}
+
+        <Button type="submit" variant="contained">
+          login
+        </Button>
       </form>
     </div>
   );
