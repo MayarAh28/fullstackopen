@@ -15,7 +15,6 @@ const App = () => {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState(null);
   const navigate = useNavigate();
-  const formRef = useRef();
 
   const match = useMatch("/blogs/:id");
   const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
@@ -48,7 +47,7 @@ const App = () => {
       setTimeout(() => {
         setMessage(null);
       }, 5000);
-      formRef.current.toggleVisiblility();
+      navigate("/")
     } catch (error) {
       setError(error.message);
       setTimeout(() => {
@@ -78,6 +77,7 @@ const App = () => {
     try {
       await blogService.deleteBlog(blog.id);
       setBlogs((blogs) => blogs.filter((b) => b.id !== blog.id));
+      navigate("/")
     } catch (error) {
       setError(error.message);
       setTimeout(() => {
@@ -96,7 +96,12 @@ const App = () => {
           blogs
         </Link>
         {user ? (
-          <button onClick={handleLogout}>logout</button>
+          <>
+            <Link to={"/create"} style={padding}>
+              new blog
+            </Link>
+            <button onClick={handleLogout}>logout</button>
+          </>
         ) : (
           <Link to={"/login"} style={padding}>
             login
@@ -139,6 +144,10 @@ const App = () => {
               user={user}
             />
           }
+        />
+        <Route
+          path="/create"
+          element={<CreateBlogForm onCreateBlog={handleAddBlog} />}
         />
       </Routes>
     </>
