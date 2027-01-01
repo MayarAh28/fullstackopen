@@ -28,7 +28,7 @@ const Blog = ({ blog, onIncreaseLikes, user, onDelete }) => {
             {blog.url}
           </Link>
           <p style={{ color: "gray" }}>Added by {blog?.user?.name}</p>
-          <span> {blog.likes} likes </span>
+          <span> {blog.likes} likes</span>
           {user && (
             <Button variant="outlined" onClick={handleLikeClick}>
               like
